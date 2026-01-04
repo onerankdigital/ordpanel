@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Product Enquiry Portal — Clean Build</title>
+
+  <!-- Font & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- Css -->
+  <link href="css/main.css" rel="stylesheet">
+  <link rel="shortcut icon" href="favicon.ico">
+  
+</head>
+
+<body>
+  <!-- Snow Effect -->
+  <div class="snow-container">
+    <span class="snow layer1"></span>
+    <span class="snow layer2"></span>
+  </div>
+
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="left-text">
+      🚚 Free delivery in India | 🌍 Global Shipping
+    </div>
+
+    <button id="celebrateBtn" class="celebrate-btn">
+      🎉 Celebrate 2026
+    </button>
+
+    <div class="right-links">
+      <a href="#">Become Seller</a>
+      <a href="#">Help</a>
+    </div>
+  </div>
+
+  <div id="celebration">
+    <h1>Happy New Year 2026</h1>
+  </div>
+
+  <canvas id="confettiCanvas"></canvas>
+
+
+
+  <script>
+  const canvas = document.getElementById("confettiCanvas");
+  const ctx = canvas.getContext("2d");
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
+
+  let particles = [];
+  let celebrating = false;
+
+  const colors = [
+    "#ffd200", "#ff4d4d", "#00e5ff",
+    "#ffffff", "#ff77ff", "#7cff00"
+  ];
+
+  /* 💥 PARTY POPPER BLAST (SQUARE PARTICLES) */
+  function blastPoppers() {
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+
+    for (let i = 0; i < 260; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 10 + 4;
+
+      particles.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: Math.random() * 6 + 4,
+        life: 0,
+        rotation: Math.random() * Math.PI,
+        spin: Math.random() * 0.2 - 0.1,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+  }
+
+  function animate() {
+    if (!celebrating) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+      ctx.restore();
+
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.12;      // gravity
+      p.rotation += p.spin;
+      p.life++;
+    });
+
+    particles = particles.filter(p => p.life < 160);
+
+    requestAnimationFrame(animate);
+  }
+
+  document.getElementById("celebrateBtn").addEventListener("click", () => {
+    celebrating = true;
+    document.getElementById("celebration").style.display = "flex";
+
+    particles = [];
+    blastPoppers();   // 💥 ONLY POPPER BLAST
+    animate();
+
+    setTimeout(() => {
+      celebrating = false;
+      document.getElementById("celebration").style.display = "none";
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = [];
+    }, 6000);
+  });
+  </script>
+
+
+
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <button class="hamburger" id="hamburger"><i class="fa-solid fa-bars"></i></button>
+
+    <div class="logo">
+      <!-- <img src="assets/logo.png" alt="Logo"> -->
+    </div>
+
+    <div class="searchbar" role="search">
+      <input id="searchInput" placeholder="Search machines & industrial supplies..." />
+      <button id="searchBtn">Search</button>
+    </div>
+
+    <div class="nav-icons" aria-hidden="false">
+      <button><i class="fa-solid fa-plus"></i> Sell</button>
+      <button><i class="fa-solid fa-user"></i> Sign In</button>
+      <button><i class="fa-solid fa-cart-shopping"></i> ₹0.00</button>
+    </div>
+  </header>
+
+  <!-- MOBILE DRAWER -->
+  <div class="drawer" id="drawer" aria-hidden="true">
+    <button class="close-btn" id="closeDrawer"><i class="fa-solid fa-xmark"></i></button>
+    <div class="drawer-title">All Categories</div>
+    <div class="drawer-list">
+      <a class="cat-item"><i class="fa-solid fa-gears"></i> Motors & Pumps</a>
+      <a class="cat-item"><i class="fa-solid fa-plug"></i> Electrical</a>
+      <a class="cat-item"><i class="fa-solid fa-flask"></i> Laboratory</a>
+      <a class="cat-item"><i class="fa-solid fa-tractor"></i> Agriculture</a>
+      <a class="cat-item"><i class="fa-solid fa-vials"></i> Chemicals</a>
+      <a class="cat-item"><i class="fa-solid fa-screwdriver-wrench"></i> Tools</a>
+      <a class="all-cat-btn">All Categories</a>
+    </div>
+  </div>
+
+  <!-- MAIN LAYOUT -->
+  <main class="main">
+    
+
+<!-- TWO LEVEL FILTER SECTION -->
+<section class="two-level-filter">
+    <div class="section-wrap">
+
+        <!-- HEADER -->
+        <div class="mf-header">
+            <h2>Browse Industrial Products</h2>
+            <p>Filter by industry and manufacturing brand</p>
+        </div>
+
+        <!-- CATEGORY FILTER -->
+        <div class="ip-categories">
+            <button class="ip-cat active" data-category="all">All</button>
+            <button class="ip-cat" data-category="pumps">Pumps</button>
+            <button class="ip-cat" data-category="meters">Meters</button>
+            <button class="ip-cat" data-category="control-panels">Control Panels</button>
+            <button class="ip-cat" data-category="motors">Motors</button>
+            <button class="ip-cat" data-category="automation">Automation</button>
+            <button class="ip-cat" data-category="water-treatment">Water Treatment</button>
+        </div>
+
+        <!-- BRAND FILTER -->
+        <div class="mf-bar">
+            <div class="mf-brand active" data-brand="all"><strong>All</strong></div>
+
+            <div class="mf-brand" data-brand="abb">
+                <img src="images/brand_logos/abb.jpg" alt="ABB">
+            </div>
+
+            <div class="mf-brand" data-brand="siemens">
+                <img src="images/brand_logos/siemens.jpg" alt="Siemens">
+            </div>
+
+            <div class="mf-brand" data-brand="kirloskar">
+                <img src="images/brand_logos/kirloskar.jpg" alt="Kirloskar">
+            </div>
+
+            <div class="mf-brand" data-brand="bosch">
+                <img src="images/brand_logos/bosch.jpg" alt="Bosch">
+            </div>
+
+            <div class="mf-brand" data-brand="schneider">
+                <img src="images/brand_logos/schneider.jpg" alt="Schneider Electric">
+            </div>
+
+            <div class="mf-brand" data-brand="rockwell">
+                <img src="images/brand_logos/rockwell.jpg" alt="Rockwell Automation">
+            </div>
+
+            <div class="mf-brand" data-brand="mitsubishi">
+                <img src="images/brand_logos/mitsubishi.jpg" alt="Mitsubishi Electric">
+            </div>
+
+            <div class="mf-brand" data-brand="ionexchange">
+                <img src="images/brand_logos/ion-exchange.jpg" alt="Ion Exchange">
+            </div>
+
+            <div class="mf-brand" data-brand="dow">
+                <img src="images/brand_logos/dow.jpg" alt="Dow Water & Process">
+            </div>
+
+            <div class="mf-brand" data-brand="grundfos">
+                <img src="images/brand_logos/grundfos.jpg" alt="Grundfos">
+            </div>
+        </div>
+
+        <!-- PRODUCT GRID -->
+        <div class="mf-content">
+            <div class="mf-grid">
+
+                <div class="mf-card" data-category="motors" data-brand="abb">
+                    <h4>ABB Industrial Motor</h4>
+                    <p>High efficiency industrial motor</p>
+                </div>
+
+                <div class="mf-card" data-category="motors" data-brand="siemens">
+                    <h4>Siemens Drive Motor</h4>
+                    <p>Automation grade motor</p>
+                </div>
+
+                <div class="mf-card" data-category="pumps" data-brand="kirloskar">
+                    <h4>Kirloskar Water Pump</h4>
+                    <p>Heavy duty industrial pump</p>
+                </div>
+
+                <div class="mf-card" data-category="meters" data-brand="bosch">
+                    <h4>Bosch Digital Meter</h4>
+                    <p>Precision measurement device</p>
+                </div>
+
+                <div class="mf-card" data-category="control-panels" data-brand="abb">
+                    <h4>ABB Control Panel</h4>
+                    <p>3 Phase industrial control panel</p>
+                </div>
+
+                <!-- Automation Products -->
+                <div class="mf-card" data-category="automation" data-brand="schneider">
+                    <h4>Schneider PLC Automation System</h4>
+                    <p>Industrial PLC & HMI automation solution</p>
+                </div>
+
+                <div class="mf-card" data-category="automation" data-brand="rockwell">
+                    <h4>Rockwell Allen-Bradley PLC</h4>
+                    <p>Advanced industrial automation controller</p>
+                </div>
+
+                <div class="mf-card" data-category="automation" data-brand="mitsubishi">
+                    <h4>Mitsubishi Servo Drive</h4>
+                    <p>High-precision automation & motion control</p>
+                </div>
+
+                <!-- Water Treatment Products -->
+                <div class="mf-card" data-category="water-treatment" data-brand="ionexchange">
+                    <h4>Ion Exchange RO Plant</h4>
+                    <p>Industrial reverse osmosis water treatment system</p>
+                </div>
+
+                <div class="mf-card" data-category="water-treatment" data-brand="dow">
+                    <h4>Dow RO Membrane</h4>
+                    <p>High-performance water purification membrane</p>
+                </div>
+
+                <div class="mf-card" data-category="water-treatment" data-brand="grundfos">
+                    <h4>Grundfos Dosing Pump</h4>
+                    <p>Chemical dosing pump for water treatment plants</p>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+
+
+
+<script>
+(function () {
+
+  let activeCategory = "all";
+  let activeBrand = "all";
+
+  const categoryBtns = document.querySelectorAll(".ip-cat");
+  const brandBtns = document.querySelectorAll(".mf-brand");
+  const products = document.querySelectorAll(".mf-card");
+
+  function applyFilters() {
+    products.forEach(card => {
+      const matchCategory =
+        activeCategory === "all" || card.dataset.category === activeCategory;
+
+      const matchBrand =
+        activeBrand === "all" || card.dataset.brand === activeBrand;
+
+      card.style.display = matchCategory && matchBrand ? "block" : "none";
+    });
+  }
+
+  // Category click
+  categoryBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      categoryBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      activeCategory = btn.dataset.category;
+      applyFilters();
+    });
+  });
+
+  // Brand click
+  brandBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      brandBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      activeBrand = btn.dataset.brand;
+      applyFilters();
+    });
+  });
+
+})();
+</script>
+
+
+  
+  </main>
+
+  
+
+  <footer>© 2025 Product Enquiry Portal</footer>
+
+  <!-- ---------- SCRIPTS ---------- -->
+  <script>
+    // Drawer toggles
+    document.getElementById('hamburger').addEventListener('click', () => {
+      document.getElementById('drawer').classList.add('open');
+      document.getElementById('drawer').setAttribute('aria-hidden','false');
+    });
+    document.getElementById('closeDrawer').addEventListener('click', () => {
+      document.getElementById('drawer').classList.remove('open');
+      document.getElementById('drawer').setAttribute('aria-hidden','true');
+    });
+
+    // Search demo
+    document.getElementById('searchBtn').addEventListener('click', () => {
+      const q = document.getElementById('searchInput').value.trim();
+      if(!q) return alert('Enter search keywords');
+      alert('Searching for: ' + q);
+    });
+
+    /* ===========================
+       MEGA MENU LOGIC (clean)
+       - dynamic populate + animated show/hide
+    ============================ */
+    const megaData = {
+      "mega-motors":[{title:"Motors",items:["AC Motors","DC Motors","Servo Motors","Gear Motors"]},{title:"Pumps",items:["Centrifugal","Submersible","Vacuum","Booster"]},{title:"Accessories",items:["Couplings","Seals","Impellers"]}],
+      "mega-electrical":[{title:"Power",items:["Transformers","Switchgear","MCB","Contactors"]},{title:"Electronics",items:["Sensors","Controllers","SMPS"]},{title:"Wiring",items:["Cables","Connectors"]}],
+      "mega-lab":[{title:"Analytical",items:["Spectrophotometer","pH Meter","Centrifuge"]},{title:"Labware",items:["Beakers","Flasks","Test Tubes"]},{title:"Consumables",items:["Filters","Chemicals"]}],
+      "mega-machines":[{title:"Machine Tools",items:["CNC","Lathe","Drilling"]},{title:"Automation",items:["PLC","Robotics","Sensors"]},{title:"Industrial Use",items:["Compressors","Mixers"]}],
+      "mega-construction":[{title:"Material Handling",items:["Cranes","Trolleys","Lifters"]},{title:"Concrete",items:["Mixers","Vibrators"]},{title:"Safety",items:["Helmets","Barricades"]}],
+      "mega-agri":[{title:"Farm Machines",items:["Rotavators","Tillers"]},{title:"Irrigation",items:["Drip Kits","Sprinklers"]},{title:"Accessories",items:["Hoses","Fertilizer"]}],
+      "mega-chem":[{title:"Industrial Chemicals",items:["Solvents","Acids","Additives"]},{title:"Packaging",items:["Drums","IBC Tanks"]},{title:"Safety",items:["PPE","Spill Kits"]}],
+      "mega-tools":[{title:"Hand Tools",items:["Wrenches","Hammers"]},{title:"Power Tools",items:["Drills","Grinders"]},{title:"Measuring Tools",items:["Calipers","Multimeters"]}],
+      "mega-safety":[{title:"PPE",items:["Gloves","Masks","Safety Shoes"]},{title:"Fire Safety",items:["Extinguishers","Alarms"]},{title:"Workplace",items:["Cones","Barriers"]}],
+      "mega-renew":[{title:"Solar",items:["Panels","Inverters"]},{title:"Wind",items:["Turbines","Controllers"]},{title:"Storage",items:["Batteries","Inverters"]}]
+    };
+
+    const catItems = document.querySelectorAll('.cat-item');
+    const megaPanel = document.getElementById('mega-panel');
+    const megaContent = document.getElementById('mega-content');
+
+    function populateMega(arr){
+      megaContent.innerHTML = '';
+      arr.forEach(col => {
+        const div = document.createElement('div');
+        div.className = 'mega-col';
+        const h = document.createElement('h4');
+        h.innerText = col.title;
+        div.appendChild(h);
+        col.items.forEach(it => {
+          const a = document.createElement('a');
+          a.href = '#'; a.innerText = it;
+          div.appendChild(a);
+        });
+        megaContent.appendChild(div);
+      });
+    }
+
+    // show/hide
+    catItems.forEach(ci => {
+      ci.addEventListener('mouseenter', () => {
+        const key = ci.getAttribute('data-mega');
+        if(!megaData[key]) return;
+        populateMega(megaData[key]);
+        const rect = ci.getBoundingClientRect();
+        const mainRect = document.querySelector('.main').getBoundingClientRect();
+        const topOffset = rect.top - mainRect.top;
+        megaPanel.style.top = Math.max(8, topOffset - 20) + 'px';
+        megaPanel.classList.add('active');
+      });
+    });
+
+    document.querySelector('.sidebar').addEventListener('mouseleave', () => {
+      megaPanel.classList.remove('active');
+    });
+
+    /* Industry map card clicks (replace with real navigation) */
+    document.querySelectorAll('#industry-map .map-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const industry = btn.getAttribute('data-industry');
+        alert('Open industry: ' + industry);
+      });
+    });
+
+  </script>
+  <script>
+const catItems = document.querySelectorAll(".cat-item");
+const megaPanel = document.getElementById("mega-panel");
+const megaContent = document.getElementById("mega-content");
+
+/* -----------------------------
+   1. Sync Hover → Active
+----------------------------- */
+catItems.forEach(item => {
+  item.addEventListener("mouseenter", function () {
+
+    // Add active on hover (temporary)
+    catItems.forEach(i => i.classList.remove("hover-active"));
+    this.classList.add("hover-active");
+
+    // Load mega menu content
+    const key = this.dataset.mega;
+    if (megaData[key]) populateMega(megaData[key]);
+
+    megaPanel.classList.add("active");
+
+    const rect = this.getBoundingClientRect();
+    const mainRect = document.querySelector(".main").getBoundingClientRect();
+    const topOffset = rect.top - mainRect.top;
+    megaPanel.style.top = Math.max(8, topOffset - 20) + "px";
+  });
+});
+
+/* -----------------------------
+   2. Sync Click → Permanent Active
+----------------------------- */
+catItems.forEach(item => {
+  item.addEventListener("click", function () {
+    catItems.forEach(i => i.classList.remove("active"));
+    this.classList.add("active");
+  });
+});
+
+/* -----------------------------
+   3. Remove hover highlight when leaving sidebar
+----------------------------- */
+document.querySelector(".sidebar").addEventListener("mouseleave", () => {
+  catItems.forEach(i => i.classList.remove("hover-active"));
+  megaPanel.classList.remove("active");
+});
+</script>
+
+</body>
+</html>
